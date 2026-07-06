@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Oil Test Paper — ระบบวิเคราะห์คุณภาพน้ำมัน</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --blue-dark: #1a2e4a;
+    --blue-mid: #2c4a6e;
+    --blue-light: #4a7fa8;
+    --butterfly-blue: #3b6fa0;
+    --butterfly-pale: #d4e8f7;
+    --gold: #c8962a;
+    --gold-light: #f0d080;
+    --cream: #f8f5f0;
+    --white: #ffffff;
+    --text-main: #1a2e4a;
+    --text-muted: #5a7a94;
+    --text-label: #8aabbd;
+    --border: #d0e2ee;
+    --success: #2e7d54;
+    --success-bg: #e8f5ee;
+    --danger: #b03030;
+    --danger-bg: #fceaea;
+    --warning: #c8962a;
+    --warning-bg: #fef6e4;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: #eef3f8;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .phone-frame {
+    width: 390px;
+    min-height: 100vh;
+    background: var(--cream);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--blue-dark);
+    padding: 48px 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(74,127,168,0.15);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(200,150,42,0.1);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(200,150,42,0.2);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(200,150,42,0.3);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    color: var(--white);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+    line-height: 1.5;
+  }
+  .butterfly-icon {
+    position: absolute;
+    right: 24px; top: 44px;
+    width: 52px; height: 52px;
+    opacity: 0.85;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: var(--blue-dark);
+    display: flex;
+    padding: 0 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 12px 4px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .nav-tab.active {
+    color: var(--gold-light);
+    border-bottom-color: var(--gold);
+  }
+
+  /* PAGE */
+  .page { display: none; padding: 20px 20px 80px; }
+  .page.active { display: block; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--text-label);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+  .section-label:first-child { margin-top: 4px; }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    background: var(--white);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 32px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .upload-zone:hover { border-color: var(--blue-light); background: #f5f9ff; }
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon {
+    width: 44px; height: 44px;
+    background: var(--butterfly-pale);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 20px;
+  }
+  .upload-zone h3 { font-size: 14px; font-weight: 500; color: var(--text-main); margin-bottom: 4px; }
+  .upload-zone p { font-size: 12px; color: var(--text-muted); }
+
+  /* PREVIEW CANVAS */
+  #preview-container {
+    display: none;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  #preview-container canvas {
+    width: 100%;
+    display: block;
+  }
+  .canvas-label {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(26,46,74,0.75);
+    color: white; font-size: 11px;
+    padding: 3px 8px; border-radius: 6px;
+    backdrop-filter: blur(4px);
+  }
+  .analyze-btn {
+    width: 100%;
+    background: var(--blue-dark);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-size: 15px;
+    font-family: 'Sarabun', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .analyze-btn:hover { background: var(--blue-mid); }
+  .analyze-btn:disabled { background: #b0bec5; cursor: not-allowed; }
+  .analyze-btn .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* IMAGE CONTROLS (undo / change image) */
+  .image-controls {
+    display: none;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ghost-btn {
+    flex: 1;
+    background: var(--white);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    font-size: 12.5px;
+    font-family: 'Sarabun', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .ghost-btn:hover { background: #f5f9ff; border-color: var(--blue-light); }
+  .ghost-btn.danger { color: var(--danger); }
+  .ghost-btn.danger:hover { background: var(--danger-bg); border-color: #f0b0b0; }
+  .ghost-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #preview-canvas { cursor: crosshair; }
+
+  /* POINTS SELECTION SECTION */
+  #points-section { display: none; }
+  .point-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .point-hint strong { color: var(--blue-mid); }
+  .points-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .points-count-badge {
+    font-size: 12px;
+    color: var(--text-main);
+    font-weight: 600;
+  }
+  .points-count-badge span {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--blue-mid);
+  }
+  .points-toolbar-btns { display: flex; gap: 6px; }
+  .small-btn {
+    background: var(--white);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-family: 'Sarabun', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    transition: all 0.2s;
+  }
+  .small-btn:hover { background: #f5f9ff; border-color: var(--blue-light); }
+  .small-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .small-btn.danger:hover { background: var(--danger-bg); border-color: #f0b0b0; color: var(--danger); }
+  .point-item-remove {
+    cursor: pointer;
+    color: var(--text-label);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .point-item-remove:hover { color: var(--danger); background: var(--danger-bg); }
+  .points-empty-hint {
+    font-size: 12px;
+    color: var(--text-label);
+    text-align: center;
+    padding: 18px 10px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .sd-warning-hint {
+    font-size: 11.5px;
+    color: var(--warning);
+    background: var(--warning-bg);
+    border: 1px solid #f0d080;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  /* PAPER TYPE SELECTOR */
+  .paper-type-section { display: none; }
+  .paper-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .paper-type-card {
+    background: var(--white);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .paper-type-card:hover { border-color: var(--blue-light); }
+  .paper-type-card.selected { border-color: var(--blue-mid); background: #f5f9ff; }
+  .paper-type-card .pt-icon { font-size: 19px; margin-bottom: 5px; }
+  .paper-type-card .pt-name { font-size: 11.5px; font-weight: 600; color: var(--text-main); }
+  .paper-type-card .pt-desc { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.3; }
+  .paper-type-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .paper-type-hint strong { color: var(--blue-mid); }
+
+  /* RGB RESULT CARDS */
+  .rgb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rgb-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .rgb-card .swatch {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    border: 2px solid var(--border);
+  }
+  .rgb-card .channel { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; letter-spacing: 0.05em; }
+  .rgb-card .raw { font-size: 18px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; color: var(--text-main); }
+  .rgb-card .norm { font-size: 11px; color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; }
+
+  /* SPOT LIST */
+  .spot-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .spot-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spot-num {
+    width: 24px; height: 24px;
+    background: var(--blue-dark);
+    color: white;
+    border-radius: 50%;
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .spot-rgb { flex: 1; }
+  .spot-rgb .label { font-size: 10px; color: var(--text-label); }
+  .spot-rgb .vals { font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: var(--text-main); }
+  .spot-swatch { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0; }
+
+  /* VERDICT */
+  .verdict-card {
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .verdict-card.good { background: var(--success-bg); border: 1.5px solid #a8d5bb; }
+  .verdict-card.bad { background: var(--danger-bg); border: 1.5px solid #f0b0b0; }
+  .verdict-card.unknown { background: var(--warning-bg); border: 1.5px solid #f0d080; }
+  .verdict-card.caution { background: var(--warning-bg); border: 1.5px solid #f0d080; }
+  .verdict-card.neutral { background: #eef3f8; border: 1.5px solid var(--border); }
+  .verdict-icon { font-size: 28px; line-height: 1; }
+  .verdict-text h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .verdict-text p { font-size: 12px; line-height: 1.6; }
+  .verdict-card.good .verdict-text h3 { color: var(--success); }
+  .verdict-card.good .verdict-text p { color: #3d7a5a; }
+  .verdict-card.bad .verdict-text h3 { color: var(--danger); }
+  .verdict-card.bad .verdict-text p { color: #903030; }
+  .verdict-card.unknown .verdict-text h3 { color: var(--warning); }
+  .verdict-card.unknown .verdict-text p { color: #8a6a10; }
+  .verdict-card.caution .verdict-text h3 { color: var(--warning); }
+  .verdict-card.caution .verdict-text p { color: #8a6a10; }
+  .verdict-card.neutral .verdict-text h3 { color: var(--text-muted); }
+  .verdict-card.neutral .verdict-text p { color: var(--text-muted); }
+
+  /* NORM COMPARISON TABLE */
+  .norm-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .norm-table th {
+    text-align: left; padding: 8px 10px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+    color: var(--text-label); text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .norm-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f0f4f8;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-main);
+    vertical-align: middle;
+  }
+  .norm-table tr:last-child td { border-bottom: none; }
+  .channel-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .status-pill {
+    display: inline-block;
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px;
+    font-family: 'Sarabun', sans-serif;
+    letter-spacing: 0.03em;
+  }
+  .status-pill.in { background: var(--success-bg); color: var(--success); }
+  .status-pill.out { background: var(--danger-bg); color: var(--danger); }
+
+  /* SD BAR */
+  .sd-bar-container { margin-top: 4px; }
+  .sd-bar-wrap {
+    background: #eef3f8;
+    border-radius: 4px;
+    height: 6px;
+    position: relative;
+    margin: 6px 0 2px;
+    overflow: visible;
+  }
+  .sd-range {
+    position: absolute;
+    height: 100%;
+    border-radius: 4px;
+    opacity: 0.25;
+  }
+  .sd-marker {
+    position: absolute;
+    width: 3px; height: 14px;
+    top: -4px;
+    border-radius: 2px;
+    transform: translateX(-50%);
+  }
+  .sd-measured {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    top: -1px;
+    transform: translateX(-50%);
+    border: 2px solid white;
+  }
+
+  /* INFO PAGE */
+  .info-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .info-card h3 {
+    font-size: 14px; font-weight: 600; color: var(--text-main);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .info-card p { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+  .formula-box {
+    background: #f0f4f8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--blue-dark);
+    line-height: 2;
+    margin: 8px 0;
+  }
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .ref-table th {
+    background: #f0f4f8; padding: 7px 10px;
+    text-align: left; font-size: 11px; font-weight: 600; color: var(--text-muted);
+  }
+  .ref-table td { padding: 7px 10px; border-top: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; }
+  .ref-table tr:first-child td { border-top: none; }
+
+  /* SD PAGE */
+  .sd-detail-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .sd-channel-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sd-channel-header .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .sd-channel-header h4 { font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .sd-val-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .sd-val-row span { font-size: 12px; color: var(--text-muted); }
+  .sd-val-row strong { font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: var(--text-main); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-label);
+  }
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; line-height: 1.6; }
+
+  /* SAMPLE TIPS */
+  .tip-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f4f8;
+  }
+  .tip-row:last-child { border-bottom: none; }
+  .tip-row .tip-icon { font-size: 14px; margin-top: 1px; }
+  .tip-row p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 390px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 16px;
+    z-index: 100;
+  }
+  .bottom-nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer; padding: 4px;
+    color: var(--text-label); font-size: 10px; font-family: 'Sarabun', sans-serif;
+    transition: color 0.2s;
+  }
+  .bottom-nav-item.active { color: var(--blue-dark); }
+  .bottom-nav-item svg { width: 22px; height: 22px; }
+  .nav-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--gold);
+    margin: 0 auto;
+    opacity: 0;
+  }
+  .bottom-nav-item.active .nav-dot { opacity: 1; }
+
+  .loading-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,46,74,0.55);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-box {
+    background: white; border-radius: 16px; padding: 28px 32px;
+    text-align: center; width: 240px;
+  }
+  .loading-box .big-spin {
+    width: 36px; height: 36px;
+    border: 3px solid var(--butterfly-pale);
+    border-top-color: var(--butterfly-blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  .loading-box p { font-size: 14px; color: var(--text-muted); }
+  .loading-box strong { display: block; font-size: 15px; color: var(--text-main); margin-bottom: 4px; }
+
+  .result-section { display: none; }
+  .result-section.show { display: block; }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">โครงงานวิทยาศาสตร์</div>
+    <svg class="butterfly-icon" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="14" cy="20" rx="12" ry="8" fill="rgba(100,160,220,0.5)" transform="rotate(-20 14 20)"/>
+      <ellipse cx="38" cy="20" rx="12" ry="8" fill="rgba(100,160,220,0.5)" transform="rotate(20 38 20)"/>
+      <ellipse cx="12" cy="33" rx="9" ry="6" fill="rgba(80,130,200,0.4)" transform="rotate(15 12 33)"/>
+      <ellipse cx="40" cy="33" rx="9" ry="6" fill="rgba(80,130,200,0.4)" transform="rotate(-15 40 33)"/>
+      <line x1="26" y1="14" x2="26" y2="42" stroke="rgba(200,180,100,0.8)" stroke-width="1.5"/>
+      <ellipse cx="26" cy="13" rx="2" ry="3" fill="rgba(200,180,100,0.7)"/>
+    </svg>
+    <h1>ระบบวิเคราะห์<br>คุณภาพน้ำมัน</h1>
+    <p>ด้วยกระดาษทดสอบคุณภาพน้ำมัน</p>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('analyze')">วิเคราะห์ภาพ</div>
+    <div class="nav-tab" onclick="switchTab('results')">ผลลัพธ์</div>
+    <div class="nav-tab" onclick="switchTab('info')">หลักการ</div>
+  </div>
+
+  <!-- PAGE: ANALYZE -->
+  <div class="page active" id="page-analyze">
+    <div class="section-label">อัปโหลดภาพกระดาษทดสอบ</div>
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" accept="image/*" id="file-input" onchange="handleFileUpload(event)">
+      <div class="upload-icon">📷</div>
+      <h3>เลือกหรือถ่ายภาพกระดาษ</h3>
+      <p>รองรับ JPG, PNG — ถ่ายในที่มีแสงสม่ำเสมอ</p>
+    </div>
+
+    <div id="preview-container">
+      <span class="canvas-label">แตะบนภาพเพื่อเลือกจุด</span>
+      <canvas id="preview-canvas"></canvas>
+    </div>
+
+    <div class="image-controls" id="image-controls">
+      <button class="ghost-btn danger" onclick="removeImage()">↩️ Undo รูปภาพ</button>
+    </div>
+
+    <div class="paper-type-section" id="paper-type-section">
+      <div class="section-label">ประเภทกระดาษทดสอบ</div>
+      <p class="paper-type-hint" id="paper-type-hint">กำลังตรวจสอบสีพื้นกระดาษ...</p>
+      <div class="paper-type-grid">
+        <div class="paper-type-card" id="card-anthocyanin" onclick="selectPaperType('anthocyanin')">
+          <div class="pt-icon">🌸</div>
+          <div class="pt-name">แอนโทไซยานิน</div>
+          <div class="pt-desc">ดอกอัญชัน · น้ำเงิน-ม่วง</div>
+        </div>
+        <div class="paper-type-card" id="card-curcumin" onclick="selectPaperType('curcumin')">
+          <div class="pt-icon">🌼</div>
+          <div class="pt-name">เคอคูมิน</div>
+          <div class="pt-desc">ขมิ้น · เหลือง-ส้ม</div>
+        </div>
+        <div class="paper-type-card" id="card-polyphenol" onclick="selectPaperType('polyphenol')">
+          <div class="pt-icon">🍃</div>
+          <div class="pt-name">โพลีฟีนอล</div>
+          <div class="pt-desc">สารสกัดพืช · เขียว-น้ำตาล</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="paper-type-section" id="reuse-count-section">
+      <div class="section-label">จำนวนครั้งที่ใช้น้ำมันทอดซ้ำ (ถ้าทราบ)</div>
+      <div class="card" style="display:flex; align-items:center; gap:10px;">
+        <input type="number" id="reuse-count-input" min="0" step="1" placeholder="0"
+          oninput="onReuseCountChange()"
+          style="flex:1; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--text-main); outline:none;">
+        <span style="font-size:12.5px; color:var(--text-muted); white-space:nowrap;">ครั้ง</span>
+      </div>
+      <p class="paper-type-hint">ข้อมูลนี้จะใช้ร่วมกับผลค่าสีในการประเมิน — ทอดซ้ำ <strong>1-3 ครั้ง</strong> จะถูกจัดเป็นอย่างน้อย "เฝ้าระวัง", <strong>4-6 ครั้ง</strong> จะถูกจัดเป็นอย่างน้อย "ควรเปลี่ยน", และ <strong>เกิน 6 ครั้ง</strong> จะประเมินเป็น "ควรเปลี่ยนทันที" เสมอ ไม่ว่าค่าสีจะเป็นอย่างไร</p>
+    </div>
+
+    <div id="points-section">
+      <div class="section-label">เลือกจุดที่ต้องการวิเคราะห์</div>
+      <p class="point-hint">แตะบนภาพด้านบนเพื่อเลือกตำแหน่งจุดด่างที่ต้องการ ระบบจะอ่านค่าสี RGB จริงจากภาพ ณ จุดนั้นให้อัตโนมัติ — แนะนำเลือก <strong>อย่างน้อย 2 จุด</strong> เพื่อให้คำนวณค่า SD ได้</p>
+
+      <div class="points-toolbar">
+        <div class="points-count-badge">เลือกแล้ว <span id="points-count">0</span> จุด</div>
+        <div class="points-toolbar-btns">
+          <button class="small-btn" id="undo-point-btn" onclick="undoLastPoint()" disabled>↩️ Undo จุด</button>
+          <button class="small-btn danger" id="clear-points-btn" onclick="clearAllPoints()" disabled>🗑 ล้างทั้งหมด</button>
+        </div>
+      </div>
+
+      <div class="sd-warning-hint" id="sd-warning-hint">⚠️ เลือกได้เพียง 1 จุด — ค่า SD จะเป็น 0 แนะนำให้เลือกเพิ่มอีกอย่างน้อย 1 จุด</div>
+
+      <div id="points-list" class="spot-list">
+        <div class="points-empty-hint">ยังไม่ได้เลือกจุด — แตะบนภาพด้านบนเพื่อเริ่มเลือกจุดด่าง</div>
+      </div>
+    </div>
+
+    <button class="analyze-btn" id="analyze-btn" onclick="analyzeImage()" disabled>
+      <div class="spinner" id="btn-spinner"></div>
+      <span id="btn-text">🔬 วิเคราะห์ผลจากจุดที่เลือก</span>
+    </button>
+
+    <div class="card">
+      <div style="font-size:13px; font-weight:600; color:var(--text-main); margin-bottom:10px;">คำแนะนำการถ่ายภาพ</div>
+      <div class="tip-row"><div class="tip-icon">💡</div><p>ถ่ายในแสงธรรมชาติ หรือแสงขาวที่สม่ำเสมอ หลีกเลี่ยงแสงเหลืองหรือเงา</p></div>
+      <div class="tip-row"><div class="tip-icon">📐</div><p>วางกระดาษบนพื้นขาวสะอาด ถ่ายตรงๆ จากด้านบน ไม่เอียง</p></div>
+      <div class="tip-row"><div class="tip-icon">🔍</div><p>ให้กระดาษอยู่กลางเฟรม และเห็นรอยด่างชัดเจน</p></div>
+      <div class="tip-row"><div class="tip-icon">⏱</div><p>รอให้กระดาษแห้งก่อนถ่ายภาพ เพื่อความแม่นยำของสี</p></div>
+    </div>
+  </div>
+
+  <!-- PAGE: RESULTS -->
+  <div class="page" id="page-results">
+    <div id="empty-results" class="empty-state">
+      <div class="icon">🧪</div>
+      <p>ยังไม่มีผลการวิเคราะห์<br>กรุณาอัปโหลดภาพ เลือกจุดด่าง แล้วกด<br><strong>"วิเคราะห์ผลจากจุดที่เลือก"</strong> ก่อน</p>
+    </div>
+
+    <div class="result-section" id="result-content">
+      <!-- VERDICT -->
+      <div class="section-label">ผลการประเมิน</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin:-6px 0 10px;">ใช้เกณฑ์เปรียบเทียบของ: <strong id="paper-type-chip-name" style="color:var(--blue-mid);">—</strong></div>
+      <div id="verdict-card" class="verdict-card unknown">
+        <div class="verdict-icon" id="verdict-icon">⏳</div>
+        <div class="verdict-text">
+          <h3 id="verdict-title">กำลังประมวลผล</h3>
+          <p id="verdict-desc">—</p>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--text-label);line-height:1.6;margin:-6px 0 12px;">⚠️ ผลจากแอปนี้เป็นการประเมินเชิงสีของกระดาษเพื่อการศึกษา ยังไม่มีงานวิจัยที่สอบเทียบกับค่าสารโพลาร์ (TPC) โดยตรง หากต้องการผลที่ใช้อ้างอิงตามกฎหมาย ควรใช้ชุดทดสอบสารโพลาร์ที่ได้มาตรฐาน</p>
+
+      <!-- RGB VALUES -->
+      <div class="section-label">ค่า RGB เฉลี่ยจากจุดด่าง</div>
+      <div class="rgb-grid">
+        <div class="rgb-card">
+          <div class="swatch" id="swatch-r" style="background:#ccc;"></div>
+          <div class="channel" style="color:#c0392b;">R</div>
+          <div class="raw" id="rgb-r">—</div>
+          <div class="norm" id="norm-r">norm —</div>
+        </div>
+        <div class="rgb-card">
+          <div class="swatch" id="swatch-g" style="background:#ccc;"></div>
+          <div class="channel" style="color:#27ae60;">G</div>
+          <div class="raw" id="rgb-g">—</div>
+          <div class="norm" id="norm-g">norm —</div>
+        </div>
+        <div class="rgb-card">
+          <div class="swatch" id="swatch-b" style="background:#ccc;"></div>
+          <div class="channel" style="color:#2980b9;">B</div>
+          <div class="raw" id="rgb-b">—</div>
+          <div class="norm" id="norm-b">norm —</div>
+        </div>
+      </div>
+
+      <!-- NORM COMPARISON TABLE -->
+      <div class="section-label">เปรียบเทียบค่า Normalization</div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table class="norm-table">
+          <tr>
+            <th>ช่อง</th>
+            <th>ค่าวัดได้</th>
+            <th>เกณฑ์ (±SD)</th>
+            <th>สถานะ</th>
+          </tr>
+          <tr>
+            <td><span class="channel-dot" style="background:#e74c3c;"></span>R</td>
+            <td id="nt-r-val">—</td>
+            <td id="nt-r-ref">0.4506 ±0.0716</td>
+            <td id="nt-r-status"><span class="status-pill">—</span></td>
+          </tr>
+          <tr>
+            <td><span class="channel-dot" style="background:#27ae60;"></span>G</td>
+            <td id="nt-g-val">—</td>
+            <td id="nt-g-ref">0.4235 ±0.0897</td>
+            <td id="nt-g-status"><span class="status-pill">—</span></td>
+          </tr>
+          <tr>
+            <td><span class="channel-dot" style="background:#2980b9;"></span>B</td>
+            <td id="nt-b-val">—</td>
+            <td id="nt-b-ref">0.7780 ±0.0877</td>
+            <td id="nt-b-status"><span class="status-pill">—</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- SD BAR CHART -->
+      <div class="section-label">แผนภาพค่าเบี่ยงเบน</div>
+      <div class="card">
+        <div id="sd-bars"></div>
+      </div>
+
+      <!-- SPOT DETAIL -->
+      <div class="section-label">รายละเอียดจุดที่ตรวจพบ</div>
+      <div id="spot-list" class="spot-list"></div>
+
+      <!-- SD VALUES -->
+      <div class="section-label">ค่าส่วนเบี่ยงเบนมาตรฐาน (SD)</div>
+      <div class="card">
+        <table class="norm-table">
+          <tr>
+            <th>ช่องสี</th>
+            <th>ค่าเฉลี่ย</th>
+            <th>SD</th>
+          </tr>
+          <tr>
+            <td><span class="channel-dot" style="background:#e74c3c;"></span>R</td>
+            <td id="sd-mean-r">—</td>
+            <td id="sd-val-r">—</td>
+          </tr>
+          <tr>
+            <td><span class="channel-dot" style="background:#27ae60;"></span>G</td>
+            <td id="sd-mean-g">—</td>
+            <td id="sd-val-g">—</td>
+          </tr>
+          <tr>
+            <td><span class="channel-dot" style="background:#2980b9;"></span>B</td>
+            <td id="sd-mean-b">—</td>
+            <td id="sd-val-b">—</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: INFO -->
+  <div class="page" id="page-info">
+    <div class="section-label">หลักการทำงาน</div>
+    <div class="info-card">
+      <h3>🌸 กระดาษแอนโทไซยานิน</h3>
+      <p>กระดาษที่ผลิตจากสีของดอกอัญชัน (Clitoria ternatea) ซึ่งมีสารแอนโทไซยานินเป็นองค์ประกอบ ทำให้กระดาษมีสีน้ำเงิน-ม่วงเข้ม เมื่อสัมผัสกับน้ำมันที่เสื่อมคุณภาพ สีจะจางลงเป็นจุดด่าง</p>
+    </div>
+    <div class="info-card">
+      <h3>🔬 กลไกการเปลี่ยนสี</h3>
+      <p>น้ำมันที่ผ่านการทอดมีกรดไขมันอิสระ สารออกซิเดชัน และผลิตภัณฑ์จากการเสื่อมสภาพ ซึ่งทำปฏิกิริยากับแอนโทไซยานิน ทำให้สีน้ำเงินจางลง (ค่า B ลดลง) และสีแดง-เขียวเพิ่มขึ้น</p>
+    </div>
+    <div class="info-card">
+      <h3>🌼 กระดาษเคอคูมิน (ขมิ้น)</h3>
+      <p>กระดาษอีกชนิดที่รองรับคือกระดาษเคลือบสารเคอคูมินจากขมิ้น (Curcuma longa) ซึ่งมีสีเหลือง-ส้มตามธรรมชาติของเม็ดสี เมื่อสัมผัสกับน้ำมันที่เสื่อมคุณภาพ ค่า R และ G จะเพิ่มขึ้น ขณะที่ค่า B จะลดลง ทิศทางการเปลี่ยนแปลงเป็นแบบเดียวกับกระดาษแอนโทไซยานิน เพียงแต่ค่าฐานอ้างอิงต่างกัน</p>
+    </div>
+    <div class="info-card">
+      <h3>🍃 กระดาษโพลีฟีนอล</h3>
+      <p>กระดาษอีกชนิดที่รองรับคือกระดาษเคลือบสารสกัดโพลีฟีนอลจากพืช ซึ่งไวต่อปฏิกิริยาออกซิเดชันของน้ำมันเช่นเดียวกับแอนโทไซยานินและเคอคูมิน เมื่อสัมผัสกับน้ำมันที่เสื่อมคุณภาพ ค่าสีจะเปลี่ยนแปลงไปจากค่าฐานตามกลไกเดียวกัน คือทำปฏิกิริยากับกรดไขมันอิสระและสารออกซิเดชันในน้ำมันที่เสื่อมสภาพ</p>
+    </div>
+    <div class="info-card">
+      <h3>🔍 การตรวจชนิดกระดาษอัตโนมัติ</h3>
+      <p>เมื่ออัปโหลดภาพ ระบบจะสุ่มอ่านค่าสีพื้นกระดาษจากหลายตำแหน่งในภาพแล้ว Normalize จากนั้นเปรียบเทียบกับค่าเฉลี่ยอ้างอิงของกระดาษทั้ง 3 ชนิด (แอนโทไซยานิน เคอคูมิน โพลีฟีนอล) แล้วเลือกชนิดที่ค่าสีใกล้เคียงที่สุด การคำนวณทำในเครื่องทั้งหมด ไม่ต้องส่งภาพออกไปวิเคราะห์ที่อื่น และผู้ใช้สามารถแตะเลือกชนิดกระดาษเองได้เสมอหากระบบตรวจไม่ตรง</p>
+    </div>
+
+    <div class="section-label">สูตรการคำนวณ</div>
+    <div class="info-card">
+      <h3>📐 Normalized RGB</h3>
+      <p>การ Normalize ช่วยขจัดผลกระทบจากความสว่างของแสง ทำให้เปรียบเทียบสีได้แม่นยำขึ้น</p>
+      <div class="formula-box">
+        r = R / √(R² + G² + B²)<br>
+        g = G / √(R² + G² + B²)<br>
+        b = B / √(R² + G² + B²)
+      </div>
+    </div>
+    <div class="info-card">
+      <h3>📊 ส่วนเบี่ยงเบนมาตรฐาน (SD)</h3>
+      <div class="formula-box">
+        SD = √[ Σ(xᵢ − x̄)² / (n−1) ]
+      </div>
+      <p>ใช้คำนวณความคลาดเคลื่อนของค่า Normalization จากจุดด่างหลายจุด เพื่อประเมินความสม่ำเสมอ</p>
+    </div>
+
+    <div class="section-label">ค่าอ้างอิง (กระดาษใหม่)</div>
+    <div class="info-card" style="padding:0; overflow:hidden;">
+      <table class="ref-table">
+        <tr>
+          <th colspan="4" style="font-size:11px;font-weight:600;color:var(--blue-mid);background:var(--butterfly-pale);">🌸 แอนโทไซยานิน (ดอกอัญชัน)</th>
+        </tr>
+        <tr>
+          <th>ช่องสี</th>
+          <th>ค่าเฉลี่ย</th>
+          <th>±SD</th>
+          <th>ช่วงยอมรับ</th>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#e74c3c;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>R</td>
+          <td>0.8764</td><td>0.0191</td><td>0.8573–0.8955</td>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#27ae60;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>G</td>
+          <td>0.2213</td><td>0.0278</td><td>0.1935–0.2491</td>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#2980b9;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>B</td>
+          <td>0.4263</td><td>0.0249</td><td>0.4014–0.4512</td>
+        </tr>
+      </table>
+    </div>
+    <div class="info-card" style="padding:0; overflow:hidden;">
+      <table class="ref-table">
+        <tr>
+          <th colspan="4" style="font-size:11px;font-weight:600;color:#a87a10;background:var(--warning-bg);">🌼 เคอคูมิน (ขมิ้น)</th>
+        </tr>
+        <tr>
+          <th>ช่องสี</th>
+          <th>ค่าเฉลี่ย</th>
+          <th>±SD</th>
+          <th>ช่วงยอมรับ</th>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#e74c3c;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>R</td>
+          <td>0.7830</td><td>0.0225</td><td>0.7605–0.8055</td>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#27ae60;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>G</td>
+          <td>0.5567</td><td>0.0157</td><td>0.5410–0.5724</td>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#2980b9;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>B</td>
+          <td>0.2733</td><td>0.0496</td><td>0.2237–0.3229</td>
+        </tr>
+      </table>
+    </div>
+    <div class="info-card" style="padding:0; overflow:hidden;">
+      <table class="ref-table">
+        <tr>
+          <th colspan="4" style="font-size:11px;font-weight:600;color:#2e7d54;background:#e8f5ee;">🍃 โพลีฟีนอล</th>
+        </tr>
+        <tr>
+          <th>ช่องสี</th>
+          <th>ค่าเฉลี่ย</th>
+          <th>±SD</th>
+          <th>ช่วงยอมรับ</th>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#e74c3c;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>R</td>
+          <td>0.6421</td><td>0.0284</td><td>0.6137–0.6705</td>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#27ae60;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>G</td>
+          <td>0.6226</td><td>0.0008</td><td>0.6218–0.6234</td>
+        </tr>
+        <tr>
+          <td><span class="channel-dot" style="background:#2980b9;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;"></span>B</td>
+          <td>0.4455</td><td>0.0311</td><td>0.4144–0.4766</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section-label">เกณฑ์การตัดสิน (4 ระดับ)</div>
+    <div class="info-card">
+      <div class="tip-row"><div class="tip-icon">✅</div><p><strong>ดี — ยังไม่ต้องเปลี่ยน:</strong> ค่า R, G, B ทุกช่องอยู่ในช่วง ±1SD จากค่าอ้างอิง สีกระดาษยังไม่เปลี่ยนแปลงอย่างมีนัยสำคัญ</p></div>
+      <div class="tip-row"><div class="tip-icon">🟡</div><p><strong>เฝ้าระวัง:</strong> ค่า R/G เริ่มสูงขึ้น และค่า B เริ่มลดลง ไปในทิศทางเดียวกับการเสื่อมสภาพ แต่เบี่ยงเบนไม่เกิน 2SD — ยังพอใช้ได้แต่ควรวางแผนเปลี่ยนน้ำมันเร็วๆ นี้</p></div>
+      <div class="tip-row"><div class="tip-icon">⛔</div><p><strong>ควรเปลี่ยนน้ำมัน:</strong> ค่า R หรือ G สูงกว่าเกณฑ์ <em>และ</em> ค่า B ต่ำกว่าเกณฑ์ โดยเบี่ยงเบนเกิน 2SD — สีจางลงชัดเจน บ่งชี้การเสื่อมสภาพ</p></div>
+      <div class="tip-row"><div class="tip-icon">❓</div><p><strong>ไม่แน่ชัด:</strong> มีค่าบางช่องออกนอกช่วง แต่ไม่สอดคล้องกับรูปแบบการเสื่อมสภาพที่คาดไว้ (เช่น R สูงแต่ B ก็สูงด้วย) อาจเกิดจากแสงไม่สม่ำเสมอหรือกระดาษมีสิ่งปนเปื้อน</p></div>
+    </div>
+
+    <div class="section-label">เกณฑ์การประเมินร่วมกับจำนวนครั้งที่ใช้ซ้ำ</div>
+    <div class="info-card">
+      <p>นอกจากค่าสีจากกระดาษทดสอบแล้ว แอปนี้ยังให้ผู้ใช้กรอกจำนวนครั้งที่ใช้น้ำมันทอดซ้ำเพื่อประกอบการประเมิน โดยผลสุดท้ายจะใช้ระดับที่ "แย่กว่า" ระหว่างผลจากค่าสีและจำนวนครั้งที่ใช้ซ้ำเสมอ ดังนี้</p>
+      <div class="tip-row"><div class="tip-icon">0️⃣</div><p><strong>ยังไม่เคยใช้ซ้ำ (0 ครั้ง):</strong> ไม่มีผลต่อการเลื่อนระดับ ใช้ผลจากค่าสีเป็นหลัก</p></div>
+      <div class="tip-row"><div class="tip-icon">🟡</div><p><strong>1-3 ครั้ง:</strong> ยกระดับเป็นอย่างน้อย "เฝ้าระวัง" แม้ค่าสีจะยังอยู่ในเกณฑ์ดี เนื่องจากเริ่มเข้าใกล้ขีดจำกัดที่กรมวิทยาศาสตร์การแพทย์แนะนำ (ไม่เกิน 2 ครั้ง)</p></div>
+      <div class="tip-row"><div class="tip-icon">⛔</div><p><strong>4-6 ครั้ง:</strong> ยกระดับเป็นอย่างน้อย "ควรเปลี่ยนน้ำมัน" เนื่องจากเกินคำแนะนำไปมากแล้ว แม้ค่าสีจะยังไม่จางลงชัดเจนก็ตาม</p></div>
+      <div class="tip-row"><div class="tip-icon">🚨</div><p><strong>7 ครั้งขึ้นไป:</strong> ประเมินเป็น "ควรเปลี่ยนน้ำมันทันที" เสมอ ไม่ว่าผลค่าสีจะออกมาอย่างไร เนื่องจากความเสี่ยงต่อสารโพลาร์สะสมสูงมาก</p></div>
+      <p style="font-size:11px;color:var(--text-label);margin-top:8px;">⚠️ เกณฑ์จำนวนครั้งนี้เป็นเกณฑ์ที่ตั้งขึ้นเพื่อการศึกษาโดยอ้างอิงคำแนะนำทั่วไปของกรมวิทยาศาสตร์การแพทย์ (ไม่ควรใช้ซ้ำเกิน 2 ครั้ง) ไม่ใช่ค่ามาตรฐานที่ผ่านการรับรองอย่างเป็นทางการ ควรใช้ประกอบการตัดสินใจร่วมกับการสังเกตกลิ่น สี และความหนืดของน้ำมันจริงเสมอ</p>
+    </div>
+
+    <div class="section-label">งานวิจัยและมาตรฐานที่เกี่ยวข้อง</div>
+    <div class="info-card">
+      <h3>📜 มาตรฐานสารโพลาร์ (TPC) ของไทย</h3>
+      <p>เมื่อน้ำมันถูกความร้อนสูง (170-190°C) เป็นเวลานาน จะเกิดปฏิกิริยาไฮโดรไลซิส ออกซิเดชัน และพอลิเมอไรเซชัน ทำให้เกิดสารโพลาร์ (Total Polar Compounds, TPC) สะสมในน้ำมัน ซึ่งเป็นตัวชี้วัดคุณภาพน้ำมันทอดที่ใช้กันแพร่หลายในระดับสากล ประเทศไทยมีประกาศกระทรวงสาธารณสุข ฉบับที่ 283 (พ.ศ. 2547) และฉบับที่ 347 (พ.ศ. 2556) กำหนดให้น้ำมันที่ใช้ทอดหรือประกอบอาหารเพื่อจำหน่ายต้องมีสารโพลาร์ไม่เกินร้อยละ 25 ของน้ำหนัก หากเกินถือว่าผิดมาตรฐานตามพระราชบัญญัติอาหาร พ.ศ. 2522 มีโทษปรับไม่เกิน 50,000 บาท</p>
+    </div>
+    <div class="info-card">
+      <h3>🎨 หลักการสีกับคุณภาพน้ำมัน</h3>
+      <p>มีงานวิจัยยืนยันว่าค่าสี RGB ของน้ำมันมีความสัมพันธ์ทางตรงกับปริมาณสารโพลาร์ ยิ่งน้ำมันเสื่อมสภาพมาก สีก็ยิ่งเปลี่ยนไปมาก ชุดทดสอบสารโพลาร์เชิงพาณิชย์บางรุ่นก็ใช้การไล่สีเป็นตัวบ่งชี้เช่นกัน โดยทั่วไปแบ่งเป็นสีน้ำเงิน (สารโพลาร์ต่ำกว่าร้อยละ 20 ปลอดภัย) สีเขียว (ร้อยละ 20-24 เริ่มเสื่อม) และสีเหลือง (ร้อยละ 25 ขึ้นไป เกินมาตรฐาน) ซึ่งเป็นแนวคิดการแบ่งระดับแบบเดียวกับ 4 ระดับในแอปนี้ อย่างไรก็ตาม กระดาษแอนโทไซยานินและเคอคูมินในแอปนี้ใช้กลไกปฏิกิริยาของเม็ดสีธรรมชาติกับกรดไขมันอิสระและสารออกซิเดชัน ซึ่งต่างจากชุดทดสอบสารโพลาร์เชิงพาณิชย์ที่ใช้ปฏิกิริยากรด-เบส และยังไม่มีงานวิจัยตีพิมพ์ที่สอบเทียบค่าสีของกระดาษทั้งสองชนิดนี้กับค่า TPC โดยตรง ค่าอ้างอิงที่ใช้ในแอปจึงมาจากการทดลองของผู้ใช้เอง ไม่ใช่ค่ามาตรฐานที่ผ่านการรับรองจากหน่วยงานใด</p>
+    </div>
+    <div class="info-card">
+      <h3>💡 คำแนะนำเชิงปฏิบัติ</h3>
+      <div class="tip-row"><div class="tip-icon">🔁</div><p>กรมวิทยาศาสตร์การแพทย์แนะนำไม่ควรใช้น้ำมันทอดซ้ำเกิน 2 ครั้ง หากจำเป็นต้องใช้ซ้ำ ให้เทน้ำมันเก่าทิ้ง 1 ใน 3 แล้วเติมน้ำมันใหม่ทดแทนก่อนทอดครั้งถัดไป</p></div>
+      <div class="tip-row"><div class="tip-icon">👃</div><p>หากน้ำมันมีกลิ่นเหม็นหืน เหนียวข้นผิดปกติ สีดำคล้ำ เกิดฟองมาก ควันมากผิดปกติ หรือมีกลิ่นไหม้ ควรทิ้งทันทีไม่ว่าผลตรวจสีจะออกมาอย่างไร</p></div>
+      <div class="tip-row"><div class="tip-icon">🚫</div><p>การทำให้น้ำมันเก่าใสขึ้นด้วยวิธีพื้นบ้าน เช่น เติมแป้งสาลีผสมน้ำ ไม่สามารถปรับปรุงคุณภาพทางเคมีของน้ำมันให้ดีขึ้นได้จริง (กรมวิทยาศาสตร์การแพทย์)</p></div>
+    </div>
+    <div class="info-card">
+      <h3>📚 แหล่งอ้างอิง</h3>
+      <p style="font-size:11.5px;line-height:1.9;">
+      • ประกาศกระทรวงสาธารณสุข ฉบับที่ 283 (พ.ศ. 2547) เรื่อง กำหนดปริมาณสารโพลาร์ในน้ำมันที่ใช้ทอดหรือประกอบอาหารเพื่อจำหน่าย<br>
+      • ประกาศกระทรวงสาธารณสุข ฉบับที่ 347 (พ.ศ. 2556) เรื่อง วิธีการผลิตอาหารที่ใช้น้ำมันทอดซ้ำ<br>
+      • กรมอนามัย กระทรวงสาธารณสุข — ข่าวประชาสัมพันธ์เรื่องสารโพลาร์ในน้ำมันทอดซ้ำ (2567)<br>
+      • Modified Test Kit for Detecting Polar Compounds and Evaluating Their Distribution in Reused Frying Oil, PMC (2025)<br>
+      • Duman และคณะ, A New Method of Measuring Total Polar Compounds in Frying Oils Using RGB Color Analysis (2022)
+      </p>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="bottom-nav-item active" id="nav-analyze" onclick="switchPage('analyze')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6M9 12h6M9 15h4"/>
+      </svg>
+      วิเคราะห์
+      <div class="nav-dot"></div>
+    </div>
+    <div class="bottom-nav-item" id="nav-results" onclick="switchPage('results')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-4"/>
+      </svg>
+      ผลลัพธ์
+      <div class="nav-dot"></div>
+    </div>
+    <div class="bottom-nav-item" id="nav-info" onclick="switchPage('info')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v1m0 3v5"/>
+      </svg>
+      หลักการ
+      <div class="nav-dot"></div>
+    </div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-box">
+      <div class="big-spin"></div>
+      <strong id="loading-title">กำลังวิเคราะห์</strong>
+      <p id="loading-desc">กำลังคำนวณค่าจากจุดที่เลือก...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+let uploadedImage = null;
+let analysisResults = null;
+let manualPoints = [];
+let pointIdCounter = 0;
+let reuseCount = 0;
+let lastNorm = null;
+const baseCanvas = document.createElement('canvas'); // off-screen, always holds the clean (unmarked) image for accurate pixel sampling
+
+// REF VALUES — one set per paper type
+const REF_SETS = {
+  anthocyanin: {
+    label: '🌸 แอนโทไซยานิน (ดอกอัญชัน)',
+    R: { mean: 0.8764, sd: 0.0191 },
+    G: { mean: 0.2213, sd: 0.0278 },
+    B: { mean: 0.4263, sd: 0.0249 }
+  },
+  curcumin: {
+    label: '🌼 เคอคูมิน (ขมิ้น)',
+    R: { mean: 0.7830, sd: 0.0225 },
+    G: { mean: 0.5567, sd: 0.0157 },
+    B: { mean: 0.2733, sd: 0.0496 }
+  },
+  polyphenol: {
+    label: '🍃 โพลีฟีนอล',
+    R: { mean: 0.6421, sd: 0.0284 },
+    G: { mean: 0.6226, sd: 0.0008 },
+    B: { mean: 0.4455, sd: 0.0311 }
+  }
+};
+let selectedPaperType = 'anthocyanin';
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['analyze','results','info'][i] === tab);
+  });
+  switchPage(tab);
+}
+
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.bottom-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + page).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['analyze','results','info'][i] === page);
+  });
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      // Enforce single image: any newly chosen file fully replaces the previous one,
+      // and all previously selected points (which belonged to the old image) are cleared.
+      uploadedImage = img;
+      manualPoints = [];
+      pointIdCounter = 0;
+      renderPreview(img);
+
+      document.getElementById('upload-zone').style.display = 'none';
+      document.getElementById('image-controls').style.display = 'flex';
+      document.getElementById('paper-type-section').style.display = 'block';
+      document.getElementById('reuse-count-section').style.display = 'block';
+      document.getElementById('points-section').style.display = 'block';
+      reuseCount = 0;
+      document.getElementById('reuse-count-input').value = '';
+      canvasClickHandlerSetup();
+      selectPaperType(detectPaperType(), true);
+      renderPointsList();
+      updateAnalyzeButtonState();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  uploadedImage = null;
+  manualPoints = [];
+  pointIdCounter = 0;
+  reuseCount = 0;
+  lastNorm = null;
+  selectedPaperType = 'anthocyanin';
+  document.getElementById('card-anthocyanin').classList.remove('selected');
+  document.getElementById('card-curcumin').classList.remove('selected');
+  document.getElementById('card-polyphenol').classList.remove('selected');
+  document.getElementById('preview-container').style.display = 'none';
+  document.getElementById('image-controls').style.display = 'none';
+  document.getElementById('paper-type-section').style.display = 'none';
+  document.getElementById('reuse-count-section').style.display = 'none';
+  document.getElementById('reuse-count-input').value = '';
+  document.getElementById('points-section').style.display = 'none';
+  document.getElementById('upload-zone').style.display = '';
+  document.getElementById('file-input').value = '';
+  updateAnalyzeButtonState();
+}
+
+function onReuseCountChange() {
+  const val = parseInt(document.getElementById('reuse-count-input').value, 10);
+  reuseCount = (isNaN(val) || val < 0) ? 0 : val;
+  if (lastNorm) updateVerdict(lastNorm);
+}
+
+function detectPaperType() {
+  const w = baseCanvas.width, h = baseCanvas.height;
+  if (!w || !h) return 'anthocyanin';
+  const ctx = baseCanvas.getContext('2d');
+  const rs = [], gs = [], bs = [];
+  const cols = 8, rows = 8;
+  for (let i = 1; i < cols; i++) {
+    for (let j = 1; j < rows; j++) {
+      const x = Math.min(w - 1, Math.floor(w * i / cols));
+      const y = Math.min(h - 1, Math.floor(h * j / rows));
+      const d = ctx.getImageData(x, y, 1, 1).data;
+      rs.push(d[0]); gs.push(d[1]); bs.push(d[2]);
+    }
+  }
+  const median = arr => { const s = [...arr].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+  // Median is robust to localized oil-stain pixels, since background paper still covers most of the grid
+  const norm = calcNorm(median(rs), median(gs), median(bs));
+  // Nearest-centroid match: compare the sampled background color against each paper type's
+  // reference normalized RGB and pick whichever is closest. This scales cleanly to 3+ paper types,
+  // unlike a simple "which channel is highest" rule.
+  let best = 'anthocyanin', bestDist = Infinity;
+  Object.keys(REF_SETS).forEach(type => {
+    const ref = REF_SETS[type];
+    const dist = Math.sqrt(
+      Math.pow(norm.r - ref.R.mean, 2) +
+      Math.pow(norm.g - ref.G.mean, 2) +
+      Math.pow(norm.b - ref.B.mean, 2)
+    );
+    if (dist < bestDist) { bestDist = dist; best = type; }
+  });
+  return best;
+}
+
+function selectPaperType(type, isAuto = false) {
+  selectedPaperType = type;
+  document.getElementById('card-anthocyanin').classList.toggle('selected', type === 'anthocyanin');
+  document.getElementById('card-curcumin').classList.toggle('selected', type === 'curcumin');
+  document.getElementById('card-polyphenol').classList.toggle('selected', type === 'polyphenol');
+  const label = REF_SETS[type].label;
+  document.getElementById('paper-type-hint').innerHTML = isAuto
+    ? `ตรวจพบอัตโนมัติจากสีพื้นกระดาษ: <strong>${label}</strong> — แตะการ์ดอีกใบเพื่อเปลี่ยนหากไม่ตรง`
+    : `เลือกไว้: <strong>${label}</strong>`;
+  updateRefDisplay();
+  if (lastNorm) updateVerdict(lastNorm);
+}
+
+function updateRefDisplay() {
+  const ref = REF_SETS[selectedPaperType];
+  ['R', 'G', 'B'].forEach(ch => {
+    const el = document.getElementById(`nt-${ch.toLowerCase()}-ref`);
+    if (el) el.textContent = `${ref[ch].mean.toFixed(4)} ±${ref[ch].sd.toFixed(4)}`;
+  });
+}
+
+function renderPreview(img) {
+  const container = document.getElementById('preview-container');
+  const canvas = document.getElementById('preview-canvas');
+  container.style.display = 'block';
+  const maxW = 350;
+  const scale = Math.min(maxW / img.width, 400 / img.height);
+  const w = Math.round(img.width * scale);
+  const h = Math.round(img.height * scale);
+  canvas.width = w;
+  canvas.height = h;
+  baseCanvas.width = w;
+  baseCanvas.height = h;
+  baseCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+  redrawCanvas();
+}
+
+let canvasClickBound = false;
+function canvasClickHandlerSetup() {
+  if (canvasClickBound) return;
+  document.getElementById('preview-canvas').addEventListener('click', handleCanvasClick);
+  canvasClickBound = true;
+}
+
+function getCanvasCoords(evt) {
+  const canvas = document.getElementById('preview-canvas');
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (evt.clientX - rect.left) * scaleX,
+    y: (evt.clientY - rect.top) * scaleY
+  };
+}
+
+function handleCanvasClick(evt) {
+  if (!uploadedImage) return;
+  const canvas = document.getElementById('preview-canvas');
+  const { x, y } = getCanvasCoords(evt);
+  if (x < 0 || y < 0 || x > canvas.width || y > canvas.height) return;
+  addManualPoint(x, y);
+}
+
+function addManualPoint(px, py) {
+  const canvas = document.getElementById('preview-canvas');
+  const sampleHalf = 4; // sample a small box of real pixels around the tap, for a more stable reading than a single pixel
+  const x0 = Math.max(0, Math.min(canvas.width - 1, Math.round(px - sampleHalf)));
+  const y0 = Math.max(0, Math.min(canvas.height - 1, Math.round(py - sampleHalf)));
+  const w = Math.max(1, Math.min(canvas.width - x0, sampleHalf * 2));
+  const h = Math.max(1, Math.min(canvas.height - y0, sampleHalf * 2));
+
+  let r = 128, g = 128, b = 128;
+  try {
+    // Sample from the clean base canvas (no markers drawn on it) for an accurate, unbiased reading
+    const imgData = baseCanvas.getContext('2d').getImageData(x0, y0, w, h);
+    let rSum = 0, gSum = 0, bSum = 0, count = 0;
+    for (let i = 0; i < imgData.data.length; i += 4) {
+      rSum += imgData.data[i];
+      gSum += imgData.data[i + 1];
+      bSum += imgData.data[i + 2];
+      count++;
+    }
+    r = Math.round(rSum / count);
+    g = Math.round(gSum / count);
+    b = Math.round(bSum / count);
+  } catch (err) {
+    console.error('ไม่สามารถอ่านค่าพิกเซลได้', err);
+    return;
+  }
+
+  pointIdCounter++;
+  manualPoints.push({
+    id: pointIdCounter,
+    x_pct: px / canvas.width,
+    y_pct: py / canvas.height,
+    radius_pct: 0.035,
+    r, g, b
+  });
+
+  redrawCanvas();
+  renderPointsList();
+  updateAnalyzeButtonState();
+}
+
+function undoLastPoint() {
+  manualPoints.pop();
+  redrawCanvas();
+  renderPointsList();
+  updateAnalyzeButtonState();
+}
+
+function clearAllPoints() {
+  manualPoints = [];
+  redrawCanvas();
+  renderPointsList();
+  updateAnalyzeButtonState();
+}
+
+function removePoint(id) {
+  manualPoints = manualPoints.filter(p => p.id !== id);
+  redrawCanvas();
+  renderPointsList();
+  updateAnalyzeButtonState();
+}
+
+function redrawCanvas() {
+  const canvas = document.getElementById('preview-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(baseCanvas, 0, 0);
+  manualPoints.forEach((sp, i) => {
+    const cx = sp.x_pct * canvas.width;
+    const cy = sp.y_pct * canvas.height;
+    const r = sp.radius_pct * canvas.width;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(231,76,60,0.12)'; ctx.fill();
+    ctx.fillStyle = '#e74c3c';
+    ctx.font = `bold ${Math.max(10, r * 0.7)}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(i + 1, cx, cy);
+  });
+}
+
+function renderPointsList() {
+  const el = document.getElementById('points-list');
+  document.getElementById('points-count').textContent = manualPoints.length;
+  document.getElementById('undo-point-btn').disabled = manualPoints.length === 0;
+  document.getElementById('clear-points-btn').disabled = manualPoints.length === 0;
+  document.getElementById('sd-warning-hint').style.display = manualPoints.length === 1 ? 'block' : 'none';
+
+  if (manualPoints.length === 0) {
+    el.innerHTML = '<div class="points-empty-hint">ยังไม่ได้เลือกจุด — แตะบนภาพด้านบนเพื่อเริ่มเลือกจุดด่าง</div>';
+    return;
+  }
+
+  el.innerHTML = manualPoints.map((sp, i) => `
+    <div class="spot-item">
+      <div class="spot-num">${i + 1}</div>
+      <div class="spot-rgb">
+        <div class="label">ค่า RGB ที่อ่านได้จากภาพ</div>
+        <div class="vals">R:${sp.r} G:${sp.g} B:${sp.b}</div>
+      </div>
+      <div class="spot-swatch" style="background:rgb(${sp.r},${sp.g},${sp.b})"></div>
+      <div class="point-item-remove" onclick="removePoint(${sp.id})" title="ลบจุดนี้">×</div>
+    </div>
+  `).join('');
+}
+
+function updateAnalyzeButtonState() {
+  document.getElementById('analyze-btn').disabled = !(uploadedImage && manualPoints.length >= 1);
+}
+
+function setLoading(show, title='กำลังประมวลผล', desc='กำลังคำนวณค่าจากจุดที่เลือก...') {
+  const ov = document.getElementById('loading-overlay');
+  ov.classList.toggle('show', show);
+  document.getElementById('loading-title').textContent = title;
+  document.getElementById('loading-desc').textContent = desc;
+}
+
+function analyzeImage() {
+  if (!uploadedImage || manualPoints.length === 0) return;
+  setLoading(true, 'กำลังประมวลผล', 'กำลังคำนวณค่าจากจุดที่เลือก...');
+
+  // Computation is done locally from the real pixel values already sampled when each point was selected —
+  // no network call needed, and the readings are exact rather than an AI estimate.
+  setTimeout(() => {
+    const result = {
+      spots: manualPoints.map(p => ({
+        id: p.id, x_pct: p.x_pct, y_pct: p.y_pct, radius_pct: p.radius_pct,
+        r: p.r, g: p.g, b: p.b
+      })),
+      spot_count: manualPoints.length,
+      has_spots: true
+    };
+    setLoading(false);
+    processResults(result);
+  }, 350);
+}
+
+function calcNorm(r, g, b) {
+  const mag = Math.sqrt(r*r + g*g + b*b);
+  if (mag === 0) return {r:0, g:0, b:0};
+  return { r: r/mag, g: g/mag, b: b/mag };
+}
+
+function calcSD(vals) {
+  if (vals.length < 2) return 0;
+  const mean = vals.reduce((a,b) => a+b, 0) / vals.length;
+  const variance = vals.reduce((s,v) => s + Math.pow(v - mean, 2), 0) / (vals.length - 1);
+  return Math.sqrt(variance);
+}
+
+function processResults(result) {
+  analysisResults = result;
+  const spots = result.spots || [];
+
+  document.getElementById('paper-type-chip-name').textContent = REF_SETS[selectedPaperType].label;
+
+  // Draw on canvas
+  const canvas = document.getElementById('preview-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(uploadedImage, 0, 0, canvas.width, canvas.height);
+
+  spots.forEach((sp, i) => {
+    const cx = sp.x_pct * canvas.width;
+    const cy = sp.y_pct * canvas.height;
+    const r = sp.radius_pct * canvas.width;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(231,76,60,0.12)'; ctx.fill();
+    ctx.fillStyle = '#e74c3c';
+    ctx.font = `bold ${Math.max(10,r*0.7)}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(i+1, cx, cy);
+  });
+
+  // Compute averages
+  if (spots.length === 0) {
+    showNoSpots(); return;
+  }
+
+  const rVals = spots.map(s => s.r);
+  const gVals = spots.map(s => s.g);
+  const bVals = spots.map(s => s.b);
+  const normVals = spots.map(s => calcNorm(s.r, s.g, s.b));
+
+  const avgR = rVals.reduce((a,b)=>a+b,0)/rVals.length;
+  const avgG = gVals.reduce((a,b)=>a+b,0)/gVals.length;
+  const avgB = bVals.reduce((a,b)=>a+b,0)/bVals.length;
+  const norm = calcNorm(avgR, avgG, avgB);
+
+  const normR_arr = normVals.map(n=>n.r);
+  const normG_arr = normVals.map(n=>n.g);
+  const normB_arr = normVals.map(n=>n.b);
+
+  const sdR = calcSD(normR_arr);
+  const sdG = calcSD(normG_arr);
+  const sdB = calcSD(normB_arr);
+  const meanNormR = normR_arr.reduce((a,b)=>a+b,0)/normR_arr.length;
+  const meanNormG = normG_arr.reduce((a,b)=>a+b,0)/normG_arr.length;
+  const meanNormB = normB_arr.reduce((a,b)=>a+b,0)/normB_arr.length;
+
+  // Update UI
+  updateRGBCards(avgR, avgG, avgB, norm);
+  updateNormTable(norm, meanNormR, meanNormG, meanNormB);
+  updateSDValues(meanNormR, meanNormG, meanNormB, sdR, sdG, sdB);
+  updateSpotList(spots);
+  renderSDBars(norm);
+  lastNorm = norm;
+  updateVerdict(norm);
+
+  document.getElementById('empty-results').style.display = 'none';
+  document.getElementById('result-content').classList.add('show');
+  switchPage('results');
+}
+
+function showNoSpots() {
+  document.getElementById('empty-results').style.display = 'none';
+  document.getElementById('result-content').classList.add('show');
+  document.getElementById('paper-type-chip-name').textContent = REF_SETS[selectedPaperType].label;
+  document.getElementById('verdict-card').className = 'verdict-card good';
+  document.getElementById('verdict-icon').textContent = '✅';
+  document.getElementById('verdict-title').textContent = 'น้ำมันคุณภาพดี';
+  document.getElementById('verdict-desc').textContent = 'ไม่พบจุดด่างบนกระดาษ — เม็ดสียังคงสภาพปกติ น้ำมันยังไม่เสื่อมคุณภาพ';
+  switchPage('results');
+}
+
+function updateRGBCards(r,g,b,norm) {
+  const ri = Math.round(r), gi = Math.round(g), bi = Math.round(b);
+  document.getElementById('swatch-r').style.background = `rgb(${ri},0,0)`;
+  document.getElementById('swatch-g').style.background = `rgb(0,${gi},0)`;
+  document.getElementById('swatch-b').style.background = `rgb(0,0,${bi})`;
+  document.getElementById('rgb-r').textContent = ri;
+  document.getElementById('rgb-g').textContent = gi;
+  document.getElementById('rgb-b').textContent = bi;
+  document.getElementById('norm-r').textContent = 'norm ' + norm.r.toFixed(4);
+  document.getElementById('norm-g').textContent = 'norm ' + norm.g.toFixed(4);
+  document.getElementById('norm-b').textContent = 'norm ' + norm.b.toFixed(4);
+}
+
+function inRange(val, ref) {
+  return val >= (ref.mean - ref.sd) && val <= (ref.mean + ref.sd);
+}
+
+function updateNormTable(norm, mr, mg, mb) {
+  const ref = REF_SETS[selectedPaperType];
+  const vals = {R: norm.r, G: norm.g, B: norm.b};
+  const means = {R: mr, G: mg, B: mb};
+  ['R','G','B'].forEach(ch => {
+    const v = vals[ch];
+    document.getElementById(`nt-${ch.toLowerCase()}-val`).textContent = v.toFixed(4);
+    const ok = inRange(v, ref[ch]);
+    document.getElementById(`nt-${ch.toLowerCase()}-status`).innerHTML =
+      ok ? '<span class="status-pill in">✓ ในช่วง</span>' : '<span class="status-pill out">✗ เกินช่วง</span>';
+  });
+}
+
+function updateSDValues(mr, mg, mb, sr, sg, sb) {
+  document.getElementById('sd-mean-r').textContent = mr.toFixed(4);
+  document.getElementById('sd-mean-g').textContent = mg.toFixed(4);
+  document.getElementById('sd-mean-b').textContent = mb.toFixed(4);
+  document.getElementById('sd-val-r').textContent = '±' + sr.toFixed(4);
+  document.getElementById('sd-val-g').textContent = '±' + sg.toFixed(4);
+  document.getElementById('sd-val-b').textContent = '±' + sb.toFixed(4);
+}
+
+function updateSpotList(spots) {
+  const el = document.getElementById('spot-list');
+  el.innerHTML = spots.map((sp,i) => {
+    const n = calcNorm(sp.r, sp.g, sp.b);
+    return `<div class="spot-item">
+      <div class="spot-num">${i+1}</div>
+      <div class="spot-rgb">
+        <div class="label">RGB (raw) → norm</div>
+        <div class="vals">R:${sp.r} G:${sp.g} B:${sp.b} → r:${n.r.toFixed(3)} g:${n.g.toFixed(3)} b:${n.b.toFixed(3)}</div>
+      </div>
+      <div class="spot-swatch" style="background:rgb(${sp.r},${sp.g},${sp.b})"></div>
+    </div>`;
+  }).join('');
+}
+
+function renderSDBars(norm) {
+  const ref = REF_SETS[selectedPaperType];
+  const channels = [
+    {name:'R', val:norm.r, ref:ref.R, color:'#e74c3c'},
+    {name:'G', val:norm.g, ref:ref.G, color:'#27ae60'},
+    {name:'B', val:norm.b, ref:ref.B, color:'#2980b9'}
+  ];
+  const container = document.getElementById('sd-bars');
+  container.innerHTML = channels.map(ch => {
+    const lo = Math.max(0, ch.ref.mean - ch.ref.sd*3);
+    const hi = Math.min(1, ch.ref.mean + ch.ref.sd*3);
+    const rangeLo = ch.ref.mean - ch.ref.sd;
+    const rangeHi = ch.ref.mean + ch.ref.sd;
+    const toP = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + '%';
+    const rangeW = ((rangeHi - rangeLo) / (hi - lo) * 100).toFixed(1) + '%';
+    const rangeL = ((rangeLo - lo) / (hi - lo) * 100).toFixed(1) + '%';
+    const meanP = toP(ch.ref.mean);
+    const valP = toP(Math.min(hi, Math.max(lo, ch.val)));
+    const ok = inRange(ch.val, ch.ref);
+    return `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:600;color:${ch.color};">${ch.name}</span>
+          <span style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--text-muted);">${ch.val.toFixed(4)} ${ok ? '✓':'✗'}</span>
+        </div>
+        <div class="sd-bar-wrap">
+          <div class="sd-range" style="left:${rangeL};width:${rangeW};background:${ch.color};"></div>
+          <div class="sd-marker" style="left:${meanP};background:${ch.color};"></div>
+          <div class="sd-measured" style="left:${valP};background:${ok?ch.color:'#e74c3c'};"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px;">
+          <span style="font-size:10px;color:var(--text-label);">${lo.toFixed(3)}</span>
+          <span style="font-size:10px;color:var(--text-label);">เกณฑ์ ${ch.ref.mean.toFixed(4)}±${ch.ref.sd.toFixed(4)}</span>
+          <span style="font-size:10px;color:var(--text-label);">${hi.toFixed(3)}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function getReuseLevel(count) {
+  if (!count || count <= 0) return 0;  // ยังไม่เคยใช้ซ้ำ — ไม่มีผลต่อการเลื่อนระดับ
+  if (count <= 3) return 1;            // 1-3 ครั้ง — เฝ้าระวัง เป็นอย่างน้อย
+  if (count <= 6) return 2;            // 4-6 ครั้ง — ควรเปลี่ยน เป็นอย่างน้อย
+  return 3;                            // 7 ครั้งขึ้นไป — ควรเปลี่ยนทันทีเสมอ
+}
+
+function updateVerdict(norm) {
+  const ref = REF_SETS[selectedPaperType];
+  const rOut = !inRange(norm.r, ref.R);
+  const gOut = !inRange(norm.g, ref.G);
+  const bOut = !inRange(norm.b, ref.B);
+  const card = document.getElementById('verdict-card');
+
+  // Express each channel's deviation in units of SD, signed so that a positive number
+  // always means "moving in the direction associated with oil degradation"
+  const zR = (norm.r - ref.R.mean) / ref.R.sd;       // R rising = degradation
+  const zG = (norm.g - ref.G.mean) / ref.G.sd;       // G rising = degradation
+  const zB = (ref.B.mean - norm.b) / ref.B.sd;       // B falling = degradation
+  const rgPush = Math.max(zR, zG);
+  const bPush = zB;
+  const consistentDirection = rgPush > 1 && bPush > 1; // R/G up AND B down together — the expected degradation pattern
+  const severity = Math.min(rgPush, bPush);            // the weaker of the two signals; both must agree for confidence
+
+  // colorLevel: 0 = good, 1 = caution, 2 = bad, -1 = unknown/inconsistent pattern
+  let colorLevel;
+  if (!rOut && !gOut && !bOut) colorLevel = 0;
+  else if (consistentDirection && severity >= 2) colorLevel = 2;
+  else if (consistentDirection) colorLevel = 1;
+  else colorLevel = -1;
+
+  const reuseLevel = getReuseLevel(reuseCount);
+  const severeReuse = reuseLevel === 3;
+
+  // Combine: take whichever signal is worse. An "unknown" color reading only gets overridden
+  // by the reuse count if the reuse count itself already signals real risk (level >= 2) —
+  // otherwise a merely inconclusive photo shouldn't be forced into a confident verdict.
+  let finalLevel, reuseOverrode;
+  if (severeReuse) {
+    finalLevel = 2;
+    reuseOverrode = colorLevel < 2;
+  } else if (colorLevel === -1) {
+    finalLevel = reuseLevel >= 2 ? 2 : -1;
+    reuseOverrode = finalLevel === 2;
+  } else {
+    finalLevel = Math.max(colorLevel, reuseLevel);
+    reuseOverrode = reuseLevel > colorLevel;
+  }
+
+  const paperFade = selectedPaperType === 'curcumin'
+    ? 'สีกระดาษจางจากเหลือง-ส้ม'
+    : selectedPaperType === 'polyphenol'
+      ? 'สีกระดาษเปลี่ยนไปจากสีธรรมชาติของโพลีฟีนอล'
+      : 'สีกระดาษจางจากน้ำเงิน-ม่วง';
+
+  const reuseText = reuseCount > 0 ? `ผ่านการทอดซ้ำมาแล้ว ${reuseCount} ครั้ง` : '';
+
+  if (finalLevel === 0) {
+    card.className = 'verdict-card good';
+    document.getElementById('verdict-icon').textContent = '✅';
+    document.getElementById('verdict-title').textContent = 'น้ำมันคุณภาพดี — ยังไม่ต้องเปลี่ยน';
+    document.getElementById('verdict-desc').textContent =
+      'ค่า Normalization ทุกช่องสีอยู่ในช่วงมาตรฐาน (±1SD) สีกระดาษยังไม่เปลี่ยนแปลงอย่างมีนัยสำคัญ ใช้ทอดต่อได้ตามปกติ แต่ตามคำแนะนำของกรมวิทยาศาสตร์การแพทย์ ไม่ควรใช้น้ำมันทอดซ้ำเกิน 2 ครั้งไม่ว่าผลตรวจจะออกมาอย่างไร';
+  } else if (finalLevel === 2) {
+    card.className = 'verdict-card bad';
+    document.getElementById('verdict-icon').textContent = '⛔';
+    if (severeReuse) {
+      document.getElementById('verdict-title').textContent = 'ควรเปลี่ยนน้ำมันทันที — ใช้ซ้ำเกิน 6 ครั้ง';
+      document.getElementById('verdict-desc').textContent =
+        `${reuseText} ซึ่งเกินเกณฑ์ความปลอดภัยไปมาก การใช้น้ำมันทอดซ้ำจำนวนมากมีความเสี่ยงสูงต่อการสะสมสารโพลาร์และสารก่อมะเร็ง จึงควรเปลี่ยนน้ำมันทันทีไม่ว่าผลค่าสีจะอยู่ในเกณฑ์ใดก็ตาม`;
+    } else if (reuseOverrode) {
+      document.getElementById('verdict-title').textContent = 'ควรเปลี่ยนน้ำมัน — จากจำนวนครั้งที่ใช้ซ้ำ';
+      document.getElementById('verdict-desc').textContent = (colorLevel === -1)
+        ? `ค่าสีที่อ่านได้ไม่สอดคล้องกับรูปแบบการเสื่อมสภาพที่ชัดเจน (อาจเกิดจากแสงไม่สม่ำเสมอ) แต่${reuseText} ซึ่งเกินคำแนะนำของกรมวิทยาศาสตร์การแพทย์ (ไม่เกิน 2 ครั้ง) จึงควรเปลี่ยนน้ำมันเพื่อความปลอดภัยไว้ก่อน`
+        : `แม้ค่าสียังไม่แสดงสัญญาณเสื่อมสภาพชัดเจน แต่${reuseText} ซึ่งเกินคำแนะนำของกรมวิทยาศาสตร์การแพทย์ (ไม่เกิน 2 ครั้ง) จึงควรเปลี่ยนน้ำมันเพื่อความปลอดภัย`;
+    } else {
+      document.getElementById('verdict-title').textContent = 'น้ำมันเสื่อมคุณภาพ — ควรเปลี่ยนทันที';
+      document.getElementById('verdict-desc').textContent =
+        `ค่า R/G เพิ่มขึ้น และค่า B ลดลงอย่างมีนัยสำคัญ (เกิน 2SD) — ${paperFade} ซึ่งเป็นรูปแบบเดียวกับน้ำมันที่มีปริมาณสารโพลาร์สูง${reuseText ? ` และ${reuseText}` : ''} การบริโภคอาหารที่ทอดจากน้ำมันเสื่อมสภาพเพิ่มความเสี่ยงต่อโรคความดันโลหิตสูง หลอดเลือดหัวใจ และมะเร็ง ควรหยุดใช้และเปลี่ยนน้ำมันใหม่ทันที`;
+    }
+  } else if (finalLevel === 1) {
+    card.className = 'verdict-card caution';
+    document.getElementById('verdict-icon').textContent = '🟡';
+    document.getElementById('verdict-title').textContent = 'เริ่มมีสัญญาณเสื่อมสภาพ — เฝ้าระวัง';
+    if (reuseOverrode) {
+      document.getElementById('verdict-desc').textContent =
+        `ค่าสียังอยู่ในเกณฑ์ปกติหรือใกล้เคียง แต่${reuseText} จึงจัดอยู่ในระดับเฝ้าระวังตามหลักความปลอดภัย (คำแนะนำทั่วไปคือไม่ควรใช้ซ้ำเกิน 2 ครั้ง) ควรวางแผนเปลี่ยนน้ำมันในเร็วๆ นี้ หรือเทน้ำมันเก่าทิ้ง 1 ใน 3 แล้วเติมน้ำมันใหม่แทนก่อนทอดครั้งถัดไป`;
+    } else {
+      document.getElementById('verdict-desc').textContent =
+        `ค่า R/G เริ่มสูงขึ้นและค่า B เริ่มลดลงไปในทิศทางเดียวกับการเสื่อมสภาพ แต่ยังไม่ถึงระดับรุนแรง (1-2SD)${reuseText ? ` และ${reuseText}` : ''} ยังพอใช้ทอดต่อได้อีกระยะสั้นๆ แต่ควรวางแผนเปลี่ยนน้ำมันเร็วๆ นี้ หรือเทน้ำมันเก่าทิ้ง 1 ใน 3 แล้วเติมน้ำมันใหม่แทนก่อนทอดครั้งถัดไป`;
+    }
+  } else {
+    card.className = 'verdict-card neutral';
+    document.getElementById('verdict-icon').textContent = '❓';
+    document.getElementById('verdict-title').textContent = 'ผลไม่แน่ชัด';
+    document.getElementById('verdict-desc').textContent =
+      `ค่าบางช่องสีออกนอกช่วงมาตรฐาน แต่ไม่ได้เป็นไปในทิศทางเดียวกับรูปแบบการเสื่อมสภาพที่คาดไว้ (R/G สูงขึ้นพร้อมกับ B ลดลง) อาจเกิดจากแสงไม่สม่ำเสมอขณะถ่ายภาพหรือกระดาษมีสิ่งปนเปื้อน แนะนำให้ถ่ายภาพใหม่ในที่มีแสงสม่ำเสมอ หรือทดสอบซ้ำด้วยจุดอื่น${reuseText ? ` (${reuseText}, ยังไม่ถึงเกณฑ์ที่จะใช้แทนผลค่าสี)` : ''}`;
+  }
+}
+
+</script>
+</body>
+</html>
